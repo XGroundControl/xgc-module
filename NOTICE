@@ -1,0 +1,7 @@
+XGC Module
+Copyright (c) 2026 XGC Team
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Third-party libraries statically linked into xgc2-module-host remain under
+their own licenses and are disclosed in /usr/share/doc/xgc-module-host/copyright.
+The frame-link modules dynamically link system libjsoncpp (declared in Depends).

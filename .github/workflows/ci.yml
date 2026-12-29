@@ -1,0 +1,67 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      upload:
+        description: "'false' checks all cells without uploading Debian release artifacts (release compatibility verification)"
+        type: string
+        default: "true"
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: cargo test (${{ matrix.distribution }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The XGC2 build image of each release brings the Rust toolchain and that release's compilers,
+        # so the test modules and the SDK are checked with the oldest and the newest compilers.
+        distribution: [focal, noble]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Documentation, unit and integration tests (the integration tests compile the C and C++ test modules in tests/modules) and the SDK as a module author consumes it
+        run: .xgc2/scripts/ci_test.sh --distribution "${{ matrix.distribution }}"
+  packages:
+    needs: test
+    name: Build and verify packages (${{ matrix.arch }})
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build against glibc 2.27 so one binary serves bionic, focal and noble
+        run: .xgc2/scripts/ci_build_host.sh --output "$RUNNER_TEMP/host"
+      - name: Package the verified host and notices for each distribution
+        env:
+          ARCHITECTURE: ${{ matrix.arch }}
+        run: .xgc2/scripts/ci_release_packages.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload == 'true')
+        with:
+          name: xgc-module-debs-${{ matrix.arch }}
+          path: .ci/artifacts/
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: error

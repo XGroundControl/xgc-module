@@ -1,0 +1,4 @@
+# xgc_module @PROJECT_VERSION@: header-only SDK of the xgc-module module ABI.
+include("${CMAKE_CURRENT_LIST_DIR}/xgc_moduleTargets.cmake")
+# The linker version script of a module (exports xgc2_module_entry only).
+set(xgc_module_EXPORTS_MAP "${CMAKE_CURRENT_LIST_DIR}/exports.map")

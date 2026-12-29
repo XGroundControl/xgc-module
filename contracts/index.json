@@ -1,0 +1,14 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-module",
+  "provides": [
+    {
+      "id": "module.abi",
+      "major": 1,
+      "definition": "include/xgc/module.h",
+      "test": "crates/xgc-module/tests/abi_layout.rs",
+      "artifact": "libxgc-module-dev"
+    }
+  ],
+  "consumes": []
+}

@@ -12,7 +12,7 @@ name = "xgc_module"
 path = "src/lib.rs"
 
 [[bin]]
-name = "xgc2-module-host"
+name = "xgc-module-host"
 path = "src/main.rs"
 
 [dependencies]

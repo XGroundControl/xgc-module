@@ -8,5 +8,5 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/bionic-env.sh"
 cd "$root"
 cargo build --locked -j2 --target "$triple" --bins
-echo "highest glibc symbol version needed by xgc2-module-host: $(glibc_floor "$CARGO_TARGET_DIR/$triple/debug/xgc2-module-host")"
+echo "highest glibc symbol version needed by xgc-module-host: $(glibc_floor "$CARGO_TARGET_DIR/$triple/debug/xgc-module-host")"
 cargo test --locked -j2 --target "$triple" "$@"

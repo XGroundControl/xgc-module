@@ -29,8 +29,8 @@ Each target distribution builds its own link modules and SDK.
 ## Using it
 
 ```text
-xgc2-module-host --manifest entity.toml [--control-socket PATH] [--workers N] [--log-level LEVEL]
-xgc2-module-host --manifest entity.toml --check     # load the libraries, plan the channels, start nothing
+xgc-module-host --manifest entity.toml [--control-socket PATH] [--workers N] [--log-level LEVEL]
+xgc-module-host --manifest entity.toml --check     # load the libraries, plan the channels, start nothing
 ```
 
 The manifest (see [docs/manifest.md](docs/manifest.md) and [docs/examples/entity.toml](docs/examples/entity.toml))
@@ -50,7 +50,7 @@ and alignment of a plain struct), implement `create`, `configure`, `start`, `ste
 ## Build, test, measure
 
 ```bash
-cargo build --locked --release                  # target/release/xgc2-module-host
+cargo build --locked --release                  # target/release/xgc-module-host
 cargo test --locked                    # unit tests and integration tests with real C modules (needs cc and c++)
 cargo bench --bench handoff            # handoff latency and CPU of a 3-module chain at 500 Hz, sticky and any
 scripts/bionic-test.sh                 # the same tests against glibc 2.27, on the glibc 2.27 loader
@@ -68,6 +68,19 @@ timers implement the describe readiness wait.
 `.xgc2/product.yml` declares the product `xgc-module` with two Debian packages for bionic, focal and noble:
 
 * `libxgc-module-dev` (architecture all): `/usr/include/xgc/module.h` and the `xgc_module` CMake package;
-* `xgc-module-host` (amd64, arm64): `/usr/bin/xgc2-module-host`, the documentation and the example manifest. The same package installs the four frame links `/usr/lib/xgc2/modules/libxgc2_peer_link.so`, `libxgc2_peer_link_8k.so`, `libxgc2_shm_bridge.so` and `libxgc2_shm_bridge_8k.so`.
+* `xgc-module-host` (amd64, arm64): `/usr/bin/xgc-module-host`, the documentation and the example manifest. The same package installs the four frame links `/usr/lib/xgc/modules/libxgc_peer_link.so`, `libxgc_peer_link_8k.so`, `libxgc_shm_bridge.so` and `libxgc_shm_bridge_8k.so`.
 
 `.xgc2/scripts/` builds and checks them; CI builds and tests both architectures.
+
+
+### Verify the installed host
+
+Run `xgc-module-host --describe-lib /usr/lib/xgc/modules/libxgc_peer_link.so`
+to read a bundled library descriptor without opening a transport.
+Use `/usr/share/xgc/process-definitions/xgc-module-host.json` to discover
+the command and manifest parameters. The example entity also needs its
+own controller libraries.
+
+The executable is `xgc-module-host`. The original attribution in `NOTICE`
+is retained. The C entry point, module descriptor identities, frame schema
+IDs and XRPC service ID are unchanged.

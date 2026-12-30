@@ -7,7 +7,7 @@
 #                   must be linked against glibc 2.27 so one host ELF serves bionic, focal and noble.
 #   the four frame links are not an input. This script compiles them from modules/ against this
 #                   tree's SDK 0.3.0 and installs only
-#                   /usr/lib/xgc2/modules/libxgc2_{peer_link,peer_link_8k,shm_bridge,shm_bridge_8k}.so.
+#                   /usr/lib/xgc/modules/libxgc_{peer_link,peer_link_8k,shm_bridge,shm_bridge_8k}.so.
 #                   ci_package.sh runs this inside the distro image, so each distro's package links
 #                   its own libjsoncpp. Depends is dpkg-shlibdeps of the host ELF and those four libraries.
 set -euo pipefail
@@ -37,20 +37,20 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
 tree="$work/package"
-install -D -m 0755 -s "$binary" "$tree/usr/bin/xgc2-module-host"
-install -D -m 0644 "$root/process-definitions/xgc2-module-host.json" \
-  "$tree/usr/share/xgc2/process-definitions/xgc2-module-host.json"
+install -D -m 0755 -s "$binary" "$tree/usr/bin/xgc-module-host"
+install -D -m 0644 "$root/process-definitions/xgc-module-host.json" \
+  "$tree/usr/share/xgc/process-definitions/xgc-module-host.json"
 install -D -m 0644 "$root/README.md" "$tree/usr/share/doc/$package/README.md"
 for doc in architecture manifest control-api; do
   install -D -m 0644 "$root/docs/$doc.md" "$tree/usr/share/doc/$package/$doc.md"
 done
 install -D -m 0644 "$root/docs/examples/entity.toml" "$tree/usr/share/doc/$package/examples/entity.toml"
 install_link_modules "$tree" "$work/modules"
-depends="$(shlib_depends "$tree/usr/bin/xgc2-module-host" \
-  "$tree/usr/lib/xgc2/modules/libxgc2_peer_link.so" \
-  "$tree/usr/lib/xgc2/modules/libxgc2_peer_link_8k.so" \
-  "$tree/usr/lib/xgc2/modules/libxgc2_shm_bridge.so" \
-  "$tree/usr/lib/xgc2/modules/libxgc2_shm_bridge_8k.so")"
+depends="$(shlib_depends "$tree/usr/bin/xgc-module-host" \
+  "$tree/usr/lib/xgc/modules/libxgc_peer_link.so" \
+  "$tree/usr/lib/xgc/modules/libxgc_peer_link_8k.so" \
+  "$tree/usr/lib/xgc/modules/libxgc_shm_bridge.so" \
+  "$tree/usr/lib/xgc/modules/libxgc_shm_bridge_8k.so")"
 for req in "$root/LICENSE" "$root/NOTICE"; do
   [[ -f "$req" && -s "$req" && ! -L "$req" ]] || { echo "missing, empty, or symlinked license/notice file: $req" >&2; exit 1; }
   ! LC_ALL=C grep -q $'\r' "$req" || { echo "CR found in $req" >&2; exit 1; }
@@ -87,6 +87,7 @@ mkdir -p "$tree/usr/share/doc/$package"
   printf 'Copyright: 2026 XGC Team\n'
   printf 'License: Apache-2.0\n'
   printf 'Comment: Full Apache License 2.0 text appears in the standalone Apache-2.0 stanza below.\n'
+  printf ' Current executable: /usr/bin/xgc-module-host. Original notice follows.\n'
   tr -d '\r' < "$root/NOTICE" | awk '{ if ($0 == "") print " ."; else print " " $0 }'
   printf '\n'
   cat "$rust_notices"

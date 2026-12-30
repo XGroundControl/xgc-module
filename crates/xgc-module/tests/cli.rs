@@ -1,4 +1,4 @@
-//! The `xgc2-module-host` binary: `--check`, start-up, the control socket and signals.
+//! The `xgc-module-host` binary: `--check`, start-up, the control socket and signals.
 
 mod common;
 
@@ -9,7 +9,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 use xgc_xrpc::{BlockingClient, Method, Runtime, RuntimeOptions};
 
-const BIN: &str = env!("CARGO_BIN_EXE_xgc2-module-host");
+const BIN: &str = env!("CARGO_BIN_EXE_xgc-module-host");
 
 /// The host binary, behind `XGC2_HOST_RUNNER` when set (scripts/bionic-test.sh runs it on the
 /// glibc 2.27 loader, like the test processes).

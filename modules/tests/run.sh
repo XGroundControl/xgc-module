@@ -20,7 +20,7 @@ module() {  # class
   local class="$1"
   for link in peer_link shm_bridge; do
     "$CXX" "${common[@]}" -fPIC -shared -DXGC2_LINK_FRAME_CLASS="$class" "$root/modules/$link/$link.cpp" $JSONCPP_LINK -lrt \
-      -Wl,--no-undefined "-Wl,--version-script=$root/sdk/exports.map" -o "$out/libxgc2_${link}_$class.so"
+      -Wl,--no-undefined "-Wl,--version-script=$root/sdk/exports.map" -o "$out/libxgc_${link}_$class.so"
   done
 }
 test_program() {  # class source name defines...
@@ -33,9 +33,9 @@ test_program() {  # class source name defines...
 [[ "$BUILD_ONLY" == 1 ]] || "$out/frame_wire_test"
 for class in 2k 8k; do
   module "$class"
-  test_program "$class" peer_link_test.cpp peer_link_test "-DPEER_LINK_PATH=\"$out/libxgc2_peer_link_$class.so\""
-  test_program "$class" shm_bridge_test.cpp shm_bridge_test "-DSHM_BRIDGE_PATH=\"$out/libxgc2_shm_bridge_$class.so\""
-  test_program "$class" peer_link_netns_test.cpp peer_link_netns_test "-DPEER_LINK_PATH=\"$out/libxgc2_peer_link_$class.so\""
+  test_program "$class" peer_link_test.cpp peer_link_test "-DPEER_LINK_PATH=\"$out/libxgc_peer_link_$class.so\""
+  test_program "$class" shm_bridge_test.cpp shm_bridge_test "-DSHM_BRIDGE_PATH=\"$out/libxgc_shm_bridge_$class.so\""
+  test_program "$class" peer_link_netns_test.cpp peer_link_netns_test "-DPEER_LINK_PATH=\"$out/libxgc_peer_link_$class.so\""
   [[ "$BUILD_ONLY" == 1 ]] || { echo "== peer_link ($class)"; "$out/peer_link_test_$class"; }
   [[ "$BUILD_ONLY" == 1 ]] || { echo "== shm_bridge ($class)"; "$out/shm_bridge_test_$class"; }
 done

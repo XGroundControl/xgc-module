@@ -1,8 +1,8 @@
 # Example manifest of one entity: a reference generator feeding a controller, with the robot's
 # ROS edge on the other side. Paths and names are illustrative; a product ships its own.
 #
-#   xgc2-module-host --manifest entity.toml --check     validate: load the libraries, plan the channels
-#   xgc2-module-host --manifest entity.toml             run until SIGINT or SIGTERM
+#   xgc-module-host --manifest entity.toml --check     validate: load the libraries, plan the channels
+#   xgc-module-host --manifest entity.toml             run until SIGINT or SIGTERM
 
 entity = "scout1"                       # entity id (one host process per entity)
 
@@ -17,21 +17,21 @@ mode = "steady"                         # "external": time comes from the channe
 # phase_t0_ns = 1760000000000000000     # origin of the timer grid (the session's T0), optional
 
 [control]
-socket = "/run/xgc2/scout1/module.sock" # XRPC http.v1; the directory must be owned by the user, mode 0700
+socket = "/run/xgc/scout1/module.sock" # XRPC http.v1; the directory must be owned by the user, mode 0700
 
 # Libraries. `name` is the handle instances use; `sha256` pins the file (optional).
 [[module]]
 name = "edge"
-path = "/opt/xgc2/modules/libugv_ros_edge.so"
+path = "/opt/ros/noetic/lib/ugv_modules/libugv_ros_edge.so"
 sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
 
 [[module]]
 name = "reference"
-path = "/opt/xgc2/modules/libugv_unicycle_reference.so"
+path = "/opt/ros/noetic/lib/ugv_modules/libugv_unicycle_reference.so"
 
 [[module]]
 name = "controller"
-path = "/opt/xgc2/modules/libugv_unicycle_controller.so"
+path = "/opt/ros/noetic/lib/ugv_modules/libugv_unicycle_controller.so"
 
 # Optional channel overrides. A channel is created by the first port bound to it and takes
 # its payload type from that port; later ports must match it exactly.

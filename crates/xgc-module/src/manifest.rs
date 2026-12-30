@@ -12,7 +12,7 @@
 //! # phase_t0_ns = 1760000000000000000   # origin of the timer grid (utc or external)
 //!
 //! [control]
-//! socket = "/run/xgc2/scout1/module.sock"
+//! socket = "/run/xgc/scout1/module.sock"
 //!
 //! [[module]]
 //! name = "controller"              # handle used by instances
@@ -430,7 +430,7 @@ pose = "pose"
         let manifest = parse(include_str!("../../../docs/examples/entity.toml")).unwrap();
         assert_eq!((manifest.entity.as_str(), manifest.modules.len(), manifest.instances.len()), ("scout1", 3, 3));
         assert_eq!(manifest.instance_specs()[0].period_ns, 2_000_000);
-        assert_eq!(manifest.control.socket, Some(PathBuf::from("/run/xgc2/scout1/module.sock")));
+        assert_eq!(manifest.control.socket, Some(PathBuf::from("/run/xgc/scout1/module.sock")));
     }
 
     #[test]

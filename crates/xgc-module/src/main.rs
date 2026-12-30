@@ -1,5 +1,5 @@
-//! `xgc2-module-host --manifest FILE [--control-socket PATH] [--workers N] [--log-level LEVEL] [--check]`
-//! `xgc2-module-host --describe-lib PATH`
+//! `xgc-module-host --manifest FILE [--control-socket PATH] [--workers N] [--log-level LEVEL] [--check]`
+//! `xgc-module-host --describe-lib PATH`
 //!
 //! Runs the modules of one entity until SIGINT or SIGTERM. With `--check` the manifest is
 //! validated (libraries are loaded and every channel is planned) and nothing is started.
@@ -19,8 +19,8 @@ use xgc_module::log::{self, Level};
 use xgc_module::manifest::Manifest;
 
 const USAGE: &str = "\
-usage: xgc2-module-host --manifest FILE [--control-socket PATH] [--workers N] [--log-level debug|info|warn|error] [--check]
-       xgc2-module-host --describe-lib PATH";
+usage: xgc-module-host --manifest FILE [--control-socket PATH] [--workers N] [--log-level debug|info|warn|error] [--check]
+       xgc-module-host --describe-lib PATH";
 const MANIFEST_LIMIT: u64 = 1 << 20;
 
 struct Args {
@@ -184,7 +184,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
-            eprintln!("xgc2-module-host: {message}");
+            eprintln!("xgc-module-host: {message}");
             ExitCode::from(2)
         }
     }

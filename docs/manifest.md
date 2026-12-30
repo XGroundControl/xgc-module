@@ -1,7 +1,7 @@
 # Manifest
 
 The manifest is a TOML file that describes the start state of one host. The control plane changes the running host;
-nothing is written back to the file. `xgc2-module-host --manifest FILE --check` validates it, loads the libraries and
+nothing is written back to the file. `xgc-module-host --manifest FILE --check` validates it, loads the libraries and
 plans every channel without starting anything. Unknown keys are errors, and all problems of a manifest are reported
 together. A complete example is [examples/entity.toml](examples/entity.toml).
 

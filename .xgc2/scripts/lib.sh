@@ -31,10 +31,10 @@ reproducible() {
 # the only install path. Package paths are relative to the package root.
 link_module_paths() {
   printf '%s\n' \
-    usr/lib/xgc2/modules/libxgc2_peer_link.so \
-    usr/lib/xgc2/modules/libxgc2_peer_link_8k.so \
-    usr/lib/xgc2/modules/libxgc2_shm_bridge.so \
-    usr/lib/xgc2/modules/libxgc2_shm_bridge_8k.so
+    usr/lib/xgc/modules/libxgc_peer_link.so \
+    usr/lib/xgc/modules/libxgc_peer_link_8k.so \
+    usr/lib/xgc/modules/libxgc_shm_bridge.so \
+    usr/lib/xgc/modules/libxgc_shm_bridge_8k.so
 }
 
 # install_link_modules DESTDIR BUILD: compile the four modules against this tree's SDK (0.3.0) and
@@ -58,13 +58,13 @@ install_link_modules() {
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_DISABLE_FIND_PACKAGE_xgc_module=ON
     )
-    cmake --build "$build" --target xgc2_link_modules -- -j2
+    cmake --build "$build" --target xgc_link_modules -- -j2
     (
       cd "$build"
-      DESTDIR="$dest" cmake -DCOMPONENT=xgc2_link_modules -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
+      DESTDIR="$dest" cmake -DCOMPONENT=xgc_link_modules -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
     )
     flock -u 9
-  } 9>/tmp/xgc2-host-edge-build.lock
+  } 9>/tmp/xgc-host-edge-build.lock
   find "$dest" -mindepth 1 ! -type d -printf '%P\n' | sort > "$after"
   added="$(comm -13 "$before" "$after")"
   rm -f -- "$before" "$after"

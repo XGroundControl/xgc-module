@@ -23,8 +23,8 @@ docker pull "$image"
 docker run --rm -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
   -v "$root:/workspace/source:ro" -v "$output:/workspace/out" "$image" bash -euo pipefail -c '
     cd /workspace/source
-    CARGO_TARGET_DIR=/tmp/target cargo build --release --locked --bin xgc2-module-host
-    install -m 0755 /tmp/target/release/xgc2-module-host /workspace/out/xgc-module-host
+    CARGO_TARGET_DIR=/tmp/target cargo build --release --locked --bin xgc-module-host
+    install -m 0755 /tmp/target/release/xgc-module-host /workspace/out/xgc-module-host
     target="$(rustc -vV | sed -n "s/^host: //p")"
     python3 .xgc2/scripts/collect_rust_notices.py \
       --manifest-path Cargo.toml --package xgc-module --target "$target" \

@@ -25,10 +25,10 @@ MAX_GLIBC = (2, 27)
 MACHINE = {'amd64': 'Advanced Micro Devices X86-64', 'arm64': 'AArch64'}
 # Basename -> (module name, tx schema, tx payload size). 8k is a different frame class, not a rename.
 LINK_MODULES = {
-    'libxgc2_peer_link.so': ('xgc2_peer_link', 'xgc2.frame2k.v1', 2048),
-    'libxgc2_peer_link_8k.so': ('xgc2_peer_link', 'xgc2.frame8k.v1', 8192),
-    'libxgc2_shm_bridge.so': ('xgc2_shm_bridge', 'xgc2.frame2k.v1', 2048),
-    'libxgc2_shm_bridge_8k.so': ('xgc2_shm_bridge', 'xgc2.frame8k.v1', 8192),
+    'libxgc_peer_link.so': ('xgc2_peer_link', 'xgc2.frame2k.v1', 2048),
+    'libxgc_peer_link_8k.so': ('xgc2_peer_link', 'xgc2.frame8k.v1', 8192),
+    'libxgc_shm_bridge.so': ('xgc2_shm_bridge', 'xgc2.frame2k.v1', 2048),
+    'libxgc_shm_bridge_8k.so': ('xgc2_shm_bridge', 'xgc2.frame8k.v1', 8192),
 }
 
 SDK_FILES = {
@@ -45,18 +45,18 @@ SDK_FILES = {
     'usr/share/doc/libxgc-module-dev/copyright',
 }
 HOST_FILES = {
-    'usr/bin/xgc2-module-host',
-    'usr/share/xgc2/process-definitions/xgc2-module-host.json',
+    'usr/bin/xgc-module-host',
+    'usr/share/xgc/process-definitions/xgc-module-host.json',
     'usr/share/doc/xgc-module-host/README.md',
     'usr/share/doc/xgc-module-host/architecture.md',
     'usr/share/doc/xgc-module-host/manifest.md',
     'usr/share/doc/xgc-module-host/control-api.md',
     'usr/share/doc/xgc-module-host/copyright',
     'usr/share/doc/xgc-module-host/examples/entity.toml',
-    'usr/lib/xgc2/modules/libxgc2_peer_link.so',
-    'usr/lib/xgc2/modules/libxgc2_peer_link_8k.so',
-    'usr/lib/xgc2/modules/libxgc2_shm_bridge.so',
-    'usr/lib/xgc2/modules/libxgc2_shm_bridge_8k.so',
+    'usr/lib/xgc/modules/libxgc_peer_link.so',
+    'usr/lib/xgc/modules/libxgc_peer_link_8k.so',
+    'usr/lib/xgc/modules/libxgc_shm_bridge.so',
+    'usr/lib/xgc/modules/libxgc_shm_bridge_8k.so',
 }
 
 
@@ -156,7 +156,13 @@ def main():
     checks.append('SDK: header equals the source; C11 and C++11 consumers build against the unpacked prefix and a relocated copy')
 
     host = trees[args.host_deb]
-    binary = host / 'usr/bin/xgc2-module-host'
+    binary = host / 'usr/bin/xgc-module-host'
+    definition = host / 'usr/share/xgc/process-definitions/xgc-module-host.json'
+    require(definition.read_bytes() == (SOURCE / 'process-definitions/xgc-module-host.json').read_bytes(),
+            'installed process definition differs from source')
+    process, = json.loads(definition.read_text())['definitions']
+    require(process['id'] == 'xgc-module-host' and process['command']['executable'] == 'xgc-module-host'
+            and process['services'][0]['service'] == 'xgc2-module', 'host process or service identity mismatch')
     header = run('readelf', '-h', binary)
     require(MACHINE[args.architecture] in header, 'wrong machine type for ' + args.architecture)
     versions = set(re.findall(r'GLIBC_(\d+)\.(\d+)', run('objdump', '-T', binary)))
@@ -167,7 +173,7 @@ def main():
     # Depends is whatever this distro's dpkg-shlibdeps reports for the host ELF and the four modules.
     # The modules are built in the distro image, so their glibc and libjsoncpp requirements are that
     # distro's; the 2.27 cap above stays on the one host ELF.
-    link_elves = [host / 'usr/lib/xgc2/modules' / name for name in sorted(LINK_MODULES)]
+    link_elves = [host / 'usr/lib/xgc/modules' / name for name in sorted(LINK_MODULES)]
     debian = work / 'debian'
     debian.mkdir()
     (debian / 'control').write_text('Source: xgc-module\n\nPackage: xgc-module-host\nArchitecture: any\n')
@@ -209,6 +215,12 @@ def main():
         checks.append('four frame links: ELF and entry symbol; ABI call skipped on a foreign architecture')
     if native:
         run(binary, success=False)
+        for link in link_elves:
+            report = json.loads(run(binary, '--describe-lib', link))
+            name, schema, size = LINK_MODULES[link.name]
+            require(report['name'] == name and report['abi_major'] == 2
+                    and any(p['schema'] == schema and p['size'] == size for p in report['ports']),
+                    'unexpected module description: ' + link.name)
         example = host / 'usr/share/doc/xgc-module-host/examples/entity.toml'
         manifest = work / 'check.toml'
         manifest.write_text('entity = "package-check"\n')
@@ -228,6 +240,10 @@ def main():
             for path in sorted(expected):
                 owner = run('dpkg-query', '-S', '/' + path)
                 require(owner.startswith(package + ': '), 'ownership mismatch: ' + owner)
+        for old in ['/usr/bin/xgc2-module-host',
+                    '/usr/share/xgc2/process-definitions/xgc2-module-host.json'] + [
+                '/usr/lib/xgc2/modules/' + name.replace('libxgc_', 'libxgc2_') for name in LINK_MODULES]:
+            require(not Path(old).exists() and not Path(old).is_symlink(), 'retired host path: ' + old)
         require(not Path('/usr/include/xgc2').exists(), 'legacy /usr/include/xgc2 remains after install')
         require(not Path('/usr/share/cmake/Xgc2Module').exists(), 'legacy /usr/share/cmake/Xgc2Module remains after install')
         checks.append('installed with dpkg: every file is owned by its package and legacy SDK dirs are absent')

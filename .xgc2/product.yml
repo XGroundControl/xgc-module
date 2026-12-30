@@ -24,18 +24,18 @@ ownership:
   - /usr/include/xgc/sdk
   - /usr/share/doc/libxgc-module-dev/copyright
   - /usr/share/cmake/xgc_module
-  - /usr/bin/xgc2-module-host
+  - /usr/bin/xgc-module-host
   - /usr/share/doc/xgc-module-host
-  - /usr/share/xgc2/process-definitions/xgc2-module-host.json
-  - /usr/lib/xgc2/modules/libxgc2_peer_link.so
-  - /usr/lib/xgc2/modules/libxgc2_peer_link_8k.so
-  - /usr/lib/xgc2/modules/libxgc2_shm_bridge.so
-  - /usr/lib/xgc2/modules/libxgc2_shm_bridge_8k.so
+  - /usr/share/xgc/process-definitions/xgc-module-host.json
+  - /usr/lib/xgc/modules/libxgc_peer_link.so
+  - /usr/lib/xgc/modules/libxgc_peer_link_8k.so
+  - /usr/lib/xgc/modules/libxgc_shm_bridge.so
+  - /usr/lib/xgc/modules/libxgc_shm_bridge_8k.so
 release:
   apt_versions:
-    bionic: 0.3.0-4~bionic
-    focal: 0.3.0-4~focal
-    noble: 0.3.0-4~noble
+    bionic: 0.3.0-5~bionic
+    focal: 0.3.0-5~focal
+    noble: 0.3.0-5~noble
   ci_workflow: ci.yml
   ref: main
   repository: XGroundControl/xgc-module
@@ -45,6 +45,6 @@ summary: Typed module interfaces and a local host for one device.
 usage:
   install: sudo apt install libxgc-module-dev xgc-module-host
   notes: The header-only CMake target xgc_module::sdk builds plugins. The local host loads them from an explicit manifest.
-  smoke_test: xgc2-module-host --manifest /usr/share/doc/xgc-module-host/examples/entity.toml --check;
+  smoke_test: xgc-module-host --describe-lib /usr/lib/xgc/modules/libxgc_peer_link.so;
     test -f /usr/include/xgc/module.h
-version: 0.3.0-4
+version: 0.3.0-5

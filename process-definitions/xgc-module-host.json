@@ -2,9 +2,9 @@
   "apiVersion": "xgc.execution.process/v1",
   "definitions": [
     {
-      "id": "xgc2-module-host",
+      "id": "xgc-module-host",
       "version": "0.3.0",
-      "label": "XGC2 module host",
+      "label": "XGC module host",
       "description": "Runs the modules of one entity from an authored manifest with a private XRPC control socket.",
       "parameters": {
         "properties": {
@@ -28,7 +28,7 @@
         ]
       },
       "command": {
-        "executable": "xgc2-module-host",
+        "executable": "xgc-module-host",
         "args": [
           "--manifest",
           "${manifestPath}",

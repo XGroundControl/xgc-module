@@ -5,7 +5,7 @@ binary prints one line of JSON with the service reference, including the `instan
 
 ```json
 {"service_ref":{"service":"xgc2-module","api_version":"v1","instance_id":"3f0c...","profile":"http.v1",
-                "endpoint":{"kind":"unix","address":"/run/xgc2/scout1/module.sock"}}}
+                "endpoint":{"kind":"unix","address":"/run/xgc/scout1/module.sock"}}}
 ```
 
 Every call except `describe` carries that instance id (`X-Xrpc-Instance-ID`) and a request id and timeout, as the XRPC
@@ -48,7 +48,7 @@ runs, including an OS thread replaced in the same slot after a hang. A fresh rep
 ## Libraries
 
 ```text
-POST /v1/modules/load     {"path": "/opt/xgc2/modules/libctl.so", "name": "ctl", "sha256": "..."}   name and sha256 optional
+POST /v1/modules/load     {"path": "/opt/xgc/modules/libctl.so", "name": "ctl", "sha256": "..."}   name and sha256 optional
 POST /v1/modules/unload   {"module": "ctl"}
 ```
 

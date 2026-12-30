@@ -13,8 +13,8 @@ Common ports (the same for both, in descriptor order):
 | `rx` | out | event (64), async writer | same | frames received; `peer` = sender, flags bit 0 = it was a broadcast; the sample stamp is the receive time |
 | `stats` | out | state | `xgc2.link_stats.v1` | 18 monotone 64-bit counters (`modules/common/link_stats.h`), once per `stats_period_ms` |
 
-Libraries: `libxgc2_peer_link.so`, `libxgc2_peer_link_8k.so`, `libxgc2_shm_bridge.so`, `libxgc2_shm_bridge_8k.so` (`modules/CMakeLists.txt`,
-install `lib/xgc2/modules`). The frame class is fixed at build time (a port has a fixed size).
+Libraries: `libxgc_peer_link.so`, `libxgc_peer_link_8k.so`, `libxgc_shm_bridge.so`, `libxgc_shm_bridge_8k.so` (`modules/CMakeLists.txt`,
+install `lib/xgc/modules`). The frame class is fixed at build time (a port has a fixed size).
 
 ## `peer_link` (UDP)
 
@@ -52,7 +52,7 @@ the stats period can. Health: `degraded` when send errors or full `rx` queues in
 
 ```toml
 [instance.config]
-shm_name = "/xgc2-s1-planners"            # one slash, then [A-Za-z0-9._-]
+shm_name = "/xgc-s1-planners"            # one slash, then [A-Za-z0-9._-]
 self = 0                                  # endpoint id = inbox index, 0..endpoints-1
 endpoints = 4
 slots = 64                                # per inbox, a power of two
